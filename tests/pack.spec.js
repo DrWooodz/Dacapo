@@ -22,6 +22,10 @@ test('chord symbols: triads, a real 7th, a dominant without its root, the key sp
   // flats in a flat key
   const flat = block(0, [46, 62, 65]);
   expect(chordSymbols(flat, [0, 4], { sig: -2, window: 4 })[0][1]).toBe('B♭');
+  // two notes (a trill) or an open fifth are no chord: nothing is named
+  const trill = [0, 1, 2, 3].map(i => ({ t: i, d: 1, m: i % 2 ? 75 : 76, h: 0 }));
+  expect(chordSymbols(trill, [0, 4], { window: 4 })).toEqual([]);
+  expect(chordSymbols(block(0, [40, 47, 52]), [0, 4], { window: 4 })).toEqual([]);
   // a passing note does not make a 7th
   const passing = [...block(0, [48, 64, 67]), { t: 3.5, d: 0.5, m: 71, h: 0 }];
   expect(chordSymbols(passing, [0, 4], { window: 4 })[0][1]).toBe('C');

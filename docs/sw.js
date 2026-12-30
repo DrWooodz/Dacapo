@@ -1,5 +1,5 @@
 /* DaCapo service worker: lets the installed app open without a connection. */
-const CACHE = 'dacapo-2.3.0';
+const CACHE = 'dacapo-2.4.0';
 const CORE = [
   './',
   './index.html',

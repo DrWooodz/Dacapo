@@ -20,6 +20,7 @@ import { exploreView } from './views/explore.js';
 import { practiceView } from './views/practice.js';
 import { songsView } from './views/songs.js';
 import { settingsSheet } from './views/settings.js';
+import { mountSongPlay } from './views/songplay.js';
 
 /* ---------- boot ---------- */
 // what a problem report says about the app, beyond the browser itself
@@ -144,6 +145,8 @@ window.DaCapo = {
   // Play's sittings
   SITTING,
   MOOD_BY,
+  // play along: the engine of the page open now
+  songPlay: () => mountSongPlay.last,
 };
 
 boot();

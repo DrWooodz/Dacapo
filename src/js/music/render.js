@@ -476,9 +476,11 @@ export function pieceStaffSVG({
         }
         const dur = n.d || 0;
         const head = dur >= 3.9 ? 'nhW' : dur >= 1.9 ? 'nhH' : 'nhB';
+        // (each notehead says which step it belongs to, so a page can light it up as it is played)
+        const ds = n.step >= 0 ? `data-s="${n.step}"` : '';
         if (dur === 0 && n.step >= 0)
-          body += `<g transform="translate(${hx + 3} ${y}) scale(.68) translate(${-hx - 3} ${-y})">${glyph('nhB', hx, y, 'note ' + cls)}</g>`;
-        else body += glyph(head, hx, y, 'note ' + cls);
+          body += `<g transform="translate(${hx + 3} ${y}) scale(.68) translate(${-hx - 3} ${-y})">${glyph('nhB', hx, y, 'note ' + cls, ds)}</g>`;
+        else body += glyph(head, hx, y, 'note ' + cls, ds);
         if (n.f && n.step >= 0) {
           const above = s === 0;
           const fy = above ? Math.min(y - 12, tops[0] - 6) : Math.max(y + 18, tops[1] + 52);

@@ -6,7 +6,10 @@ test.beforeEach(async ({ app }) => {
   await app.onboard();
 });
 
-test('learning a piece from the shelf: its page opens on the first section', async ({ app, page }) => {
+test('learning a piece from the shelf: it opens to play along, and section by section on the first', async ({
+  app,
+  page,
+}) => {
   await page.locator('#tabs [data-view="songs"]').click();
   await page.locator('[data-seg="sgShelf"] [data-v="romantic"]').click();
   await page.locator('[data-open="chopin-p4"]').click();
@@ -14,6 +17,9 @@ test('learning a piece from the shelf: its page opens on the first section', asy
   await page.locator('#psGo').click();
   await expect(page.locator('#page h1')).toContainText('Prelude');
   expect(await app.eval(() => window.DaCapo.Store.s.piece.working)).toEqual([{ pid: 'chopin-p4' }]);
+  // it opens to play along; section by section starts on the first section
+  expect(await app.eval(() => window.DaCapo.songPlay().S.p.id)).toBe('chopin-p4');
+  await page.locator('[data-seg="sgWay"] [data-v="secs"]').click();
   expect(await app.eval(() => window.DaCapo.Player.debug.P.id)).toBe('p:chopin-p4:0');
   // Songs lists it, with its sections
   await page.locator('#tabs [data-view="songs"]').click();
@@ -91,7 +97,7 @@ test('at the target tempo, two clean runs and a section is at tempo; then the wh
       }
     }
     D.Store.save();
-    D.go('songs', { pid: 'satie-gym-1' });
+    D.go('songs', { pid: 'satie-gym-1', way: 'secs' });
   });
   expect(await app.eval(() => window.DaCapo.Player.debug.P.id)).toBe('p:satie-gym-1:full');
   expect(await app.plan()).toMatchObject({ kind: 'full', mode: 'tempo', hand: 'ht' });

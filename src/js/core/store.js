@@ -33,6 +33,7 @@ export const DEFAULT_STATE = () => ({
   lessonsSeen: {}, // kind of drill -> the day its body-and-hands note was last shown
   games: {}, // ear games: best levels
   journal: [], // each sitting at Play, read back (learn/journal.js)
+  songs: {}, // play along: per piece, your settings and best run (learn/songplay.js)
   moods: {
     keys: {}, // 'mood:pc' -> {checks: [days], extra: {drill: clean runs}, last}
     prefs: {

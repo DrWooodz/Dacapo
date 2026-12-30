@@ -48,7 +48,11 @@ for (const file of ['test-air.musicxml', 'test-air.mxl'])
     expect(notes.find(n => n.m === 73).acc).toBe(1);
     expect(notes.find(n => n.m === 74).f).toBe(1);
     await page.locator('#psGo').click();
-    await expect(page.locator('svg.staff .csym').first()).toHaveText('Dm');
+    // its chord symbols over the score, playing along and section by section
+    await expect(page.locator('.sp-staff svg.staff .csym').first()).toHaveText('Dm');
+    expect(await app.eval(() => window.DaCapo.songPlay().S.p.id)).toBe(p.id);
+    await page.locator('[data-seg="sgWay"] [data-v="secs"]').click();
+    await expect(page.locator('#plStaff svg.staff .csym').first()).toHaveText('Dm');
     expect(await app.eval(() => window.DaCapo.Player.debug.P.id)).toBe(`p:${p.id}:0`);
   });
 

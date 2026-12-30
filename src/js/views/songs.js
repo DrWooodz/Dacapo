@@ -10,7 +10,8 @@ import { scoreText } from '../core/files.js';
 import { MAJOR_KEYS, MINOR_KEYS, prettyKey } from '../music/theory.js';
 import { COMPOSERS, ERAS, LEVEL_NAMES, Library, listenUrl, scoreUrl } from '../music/library.js';
 import { parseMusicXML, pieceFromScore } from '../music/musicxml.js';
-import { moodName } from '../music/moods.js';
+import { majorOfSig, minorOfSig, pieceInfo, sigText } from '../music/pieceinfo.js';
+import { moodName, moodSig, tonicName } from '../music/moods.js';
 import { Player } from '../learn/player.js';
 import {
   criterion,
@@ -24,6 +25,7 @@ import {
   workingPieces,
 } from '../learn/pieces.js';
 import { bindConnect, connectNotice } from './connect.js';
+import { mountSongPlay } from './songplay.js';
 
 const isWorking = pid => workingPieces().some(w => w.pid === pid);
 // how far along a piece is: sections at tempo, of all
@@ -36,7 +38,7 @@ const nextItem = pid =>
   pieceOrder(pid).find(id => (itemState(id) || {}).stage !== 'done') || pieceOrder(pid)[0];
 
 export const songsView = (page, params = {}) => {
-  if (params.pid && Library.get(params.pid)) return piecePage(page, params.pid, params.item);
+  if (params.pid && Library.get(params.pid)) return piecePage(page, params.pid, params.item, params.way);
   const fav = Store.s.profile.favorites || [];
   const all = Library.all();
   // shelves by era (a shelf remembered as a composer opens that composer's era)
@@ -185,6 +187,8 @@ export function pieceSheet(pid) {
   const keyName = major ? `${prettyKey(major.k)} major / ${prettyKey(minor.k)} minor signature` : '';
   const meter = p.ts && p.ts[0] ? `${p.ts[0][1]}/${p.ts[0][2]}` : '';
   const tune = p.c === 'tunes';
+  const info = pieceInfo(pid);
+  const home = info && info.home;
   const links = mine
     ? ''
     : tune
@@ -221,6 +225,7 @@ export function pieceSheet(pid) {
        </div>
      </div>
      <p class="small">${esc(meter)}${meter && keyName ? ' · ' : ''}${esc(keyName)}</p>
+     ${theoryHTML(pid)}
      <div class="row">
        <button class="btn" type="button" id="psHear">Hear the opening</button>
        ${links}
@@ -229,8 +234,8 @@ export function pieceSheet(pid) {
      ${
        p.syms && p.syms.length
          ? '<button class="btn" type="button" id="psNoodle">Noodle over its chords</button>'
-         : p.mood
-           ? `<button class="btn" type="button" id="psMood">Noodle in ${esc(moodName(p.mood, p.pc))}</button>`
+         : home
+           ? `<button class="btn" type="button" id="psMood">Noodle in ${esc(moodName(home.mood, home.pc))}</button>`
            : ''
      }
      <p class="small">${source}</p>
@@ -247,7 +252,16 @@ export function pieceSheet(pid) {
       const noodle = $('#psNoodle', sheet);
       if (noodle) noodle.onclick = () => go('play', { song: pid });
       const inMood = $('#psMood', sheet);
-      if (inMood) inMood.onclick = () => go('play', { mood: p.mood, pc: p.pc });
+      if (inMood) inMood.onclick = () => go('play', { mood: home.mood, pc: home.pc });
+      $$('[data-practice]', sheet).forEach(b => {
+        b.onclick = () => go('practice', { mood: b.dataset.practice, pc: +b.dataset.pc });
+      });
+      const circle = $('#psCircle', sheet);
+      if (circle)
+        circle.onclick = () => {
+          UI.circlePc = majorOfSig(+circle.dataset.sig);
+          go('explore', { tab: 'circle' });
+        };
       const del = $('#psDel', sheet);
       if (del) del.onclick = () => removeImport(pid);
       return () => AudioEngine.stopAll();
@@ -257,13 +271,20 @@ export function pieceSheet(pid) {
 }
 
 /* ---------- a piece: its sections, and the one you are playing ---------- */
-function piecePage(page, pid, itemParam) {
+function piecePage(page, pid, itemParam, wayParam) {
   const P = Library.get(pid);
   startPiece(pid);
   const ids = pieceOrder(pid);
-  const st = { item: ids.includes(itemParam) ? itemParam : nextItem(pid) };
+  // two ways in: play along with the whole piece, or learn it section by section with coaching. A
+  // section asked for by name opens the second
+  const st = {
+    item: ids.includes(itemParam) ? itemParam : nextItem(pid),
+    way: wayParam || (itemParam ? 'secs' : UI.songWay || 'along'),
+  };
   let player = null;
+  let along = null;
   onUnmount(() => player && player.destroy());
+  onUnmount(() => along && along.destroy());
   onUnmount(() => AudioEngine.stopAll());
   page.innerHTML = `
     <section class="session">
@@ -273,11 +294,19 @@ function piecePage(page, pid, itemParam) {
       </div>
       <h1 class="h1 pagetitle">${esc(P.t)}</h1>
       <p class="small">${esc(P.c === 'tunes' ? P.sub : (COMPOSERS[P.c] || {}).n || '')} · ♩ ${P.bpm} · ${esc(LEVEL_NAMES[P.lvl] || '')}</p>
+      ${seg(
+        'sgWay',
+        [
+          ['along', 'Play along'],
+          ['secs', 'Section by section'],
+        ],
+        st.way,
+      )}
       <div class="sections" id="sgSecs"></div>
     </section>
     ${connectNotice()}
     <div id="sgBody"></div>
-    <div class="row">
+    <div class="row" id="sgSecRow">
       <button class="btn sm ghost" type="button" id="sgReset">Start this section over</button>
       <button class="btn sm ghost" type="button" id="sgStop">Stop learning this piece</button>
     </div>`;
@@ -323,6 +352,15 @@ function piecePage(page, pid, itemParam) {
   };
   const mount = () => {
     if (player) player.destroy();
+    if (along) along.destroy();
+    player = along = null;
+    const secs = st.way === 'secs';
+    $('#sgSecs', page).hidden = !secs;
+    $('#sgSecRow', page).hidden = !secs;
+    if (!secs) {
+      along = mountSongPlay($('#sgBody', page), pid);
+      return;
+    }
     paintSecs();
     player = Player.mount($('#sgBody', page), {
       id: st.item,
@@ -332,7 +370,73 @@ function piecePage(page, pid, itemParam) {
       },
     });
   };
+  bindSegs(page, {
+    sgWay: v => {
+      st.way = UI.songWay = v;
+      mount();
+    },
+  });
   mount();
+}
+
+/* the theory of a piece: its mood and key, the circle of fifths, key changes, and the chords of each
+   section with numerals (music/pieceinfo.js) */
+function theoryHTML(pid) {
+  const info = pieceInfo(pid);
+  if (!info || !info.home) return '';
+  const { home, sig } = info;
+  const n = Math.abs(sig);
+  const maj = tonicName('major', majorOfSig(sig));
+  const min = tonicName('natural', minorOfSig(sig));
+  const where = !sig
+    ? 'at the top of the circle of fifths'
+    : `${n} step${n > 1 ? 's' : ''} ${sig > 0 ? 'clockwise' : 'counterclockwise'} from C on the circle of fifths`;
+  // a mood written with another mood's signature (older editions write minor tunes as Dorian, for one)
+  const own = moodSig(home.mood, home.pc);
+  const as =
+    own !== sig &&
+    ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'major', 'natural'].find(
+      m => moodSig(m, home.pc) === sig,
+    );
+  const writtenAs = as ? ` This edition writes it with the signature of ${moodName(as, home.pc)}.` : '';
+  const practice = (mood, pc, label) =>
+    `<button class="btn sm" type="button" data-practice="${mood}" data-pc="${pc}">${esc(label)}</button>`;
+  const changes = info.changes.length
+    ? `<p class="small">The key changes: ${info.changes
+        .map(c => `bar ${c.bar + 1}, ${esc(c.name)} (${esc(sigText(c.sig))})`)
+        .join('; ')}.</p>`
+    : '';
+  const rows = info.sections
+    .map(sec => {
+      const bars = `Bars ${sec.a + 1}–${sec.z}`;
+      if (sec.same >= 0) {
+        const o = info.sections[sec.same];
+        return `<div class="th-sec"><span class="small">${bars}</span><span class="small">as bars ${o.a + 1}–${o.z}</span></div>`;
+      }
+      const chords = sec.chords
+        .map(c => `<span class="th-chord">${esc(c.name)}${c.num ? ` <i>${esc(c.num)}</i>` : ''}</span>`)
+        .join(' ');
+      return `<div class="th-sec"><span class="small">${bars}</span><span>${chords || '–'}</span></div>`;
+    })
+    .join('');
+  return `<div class="theory stack">
+      <span class="eyebrow">The theory</span>
+      <p><b>${esc(info.homeName)}</b>${home.heard ? ' (as DaCapo hears it)' : ''}. The key signature has
+        ${esc(sigText(sig))}: ${esc(maj)} major or ${esc(min)} minor, ${esc(where)}.${esc(writtenAs)}</p>
+      ${changes}
+      <div class="row">
+        ${practice(home.mood, home.pc, `Practice ${info.homeName}`)}
+        ${info.changes
+          .filter((c, i, l) => l.findIndex(x => x.name === c.name) === i && c.name !== info.homeName)
+          .slice(0, 2)
+          .map(c => practice(c.mood, c.pc, `Practice ${c.name}`))
+          .join('')}
+        <button class="btn sm ghost" type="button" id="psCircle" data-sig="${sig}">On the circle</button>
+      </div>
+      <details class="th-chords"><summary class="small">The chords, section by section${
+        info.written ? '' : ' (as DaCapo hears them)'
+      }</summary>${rows}</details>
+    </div>`;
 }
 
 // a section: where it stands, and its recent days

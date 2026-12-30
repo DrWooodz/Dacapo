@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.4.0
+
+- **Play along** with any piece in Songs, yours included:
+  - The score sits on top, four bars at a time; its notes light up as you play them, and a line follows where you are.
+  - Below it, the notes fall onto a keyboard, each with its name and finger, one color per hand. They turn green when you hit them and red when you miss. The keyboard zooms and pans to the notes coming up.
+  - Wait stops at each of your notes until you play it; Play keeps time and scores you.
+  - Each hand can be yours, played by DaCapo, or off.
+  - Tempo in 5% steps, a metronome, a loop of the section you are in, and a bar to drag to any place in the piece. Your settings are kept for each piece.
+  - After a run: the share of your notes that were right, your timing (and whether you lean early or late), wrong notes, and a strip of bars to tap. One tap loops the hardest two bars. The best whole-piece score is kept.
+- Section by section, the coached way through a piece, is still there, one tap away.
+- **The theory of a piece**, in its panel:
+  - its mood and key
+  - its key signature and where that sits on the circle of fifths, and where an edition writes a mood with another mood's signature
+  - key changes
+  - the chords of each section with their numerals
+  - Practice its scale, or see its key on the circle
+- Chord naming: two notes or an open fifth are no longer named as a chord. Chords are spelled from the key (B♭, not A♯, in F).
+
 ## 2.3.0
 
 - 15 more pieces by masters, from Mutopia Project editions:

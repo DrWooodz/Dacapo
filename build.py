@@ -8,7 +8,7 @@ The source in src/ runs as it is (ES modules; see README). This script produces:
     docs/                   the site for GitHub Pages: index.html with every script, style and
                             piece of data inlined, plus the manifest, service worker and icons
     dist/DaCapo.artifact.html
-                            the same app as a page body for the Claude artifact viewer
+                            the same app as one Claude artifact page
 
 Bundling is deliberately simple. The modules are ordered the way a browser would evaluate them
 (depth-first from src/js/app.js), their import and export keywords are removed, and the result is
@@ -139,15 +139,29 @@ def page(build):
     return html.replace(script, f'<script>\n{bundle(build)}</script>\n{service_worker}')
 
 
+# the document shell of a Claude artifact page, then a line for the artifact gallery's search
+ARTIFACT_SHELL = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,'
+                  'initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;'
+                  'padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+                  'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px '
+                  '-apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}'
+                  '[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
+ARTIFACT_SEARCH = ('<meta name="claude:search" content="A piano app that listens to a digital piano over MIDI. '
+                   'You play along with pieces on a score and falling notes, explore moods, keys and the circle '
+                   'of fifths, and practice scales and chords. A score and keyboard in a calm blue and brass '
+                   'theme, like a piano tutor or practice companion." />')
+
+
 def artifact_page():
-    """The page body for the Claude artifact viewer, which supplies its own document shell."""
+    """The app as one Claude artifact page: the artifact shell, then the app's head and body."""
     html = page('artifact')
     head = html[html.index('<head>') + 6:html.index('</head>')]
     head = re.sub(r'\s*<!-- site-only:start.*?<!-- site-only:end -->', '', head, flags=re.S)
     head = re.sub(r'\s*<meta (charset|name="viewport")[^>]*>', '', head)
+    head = head.replace('</title>', '</title>\n    ' + ARTIFACT_SEARCH, 1)
     body = html[html.index('<body>') + 6:html.rindex('</body>')]
     body = re.sub(r'<script>if \(\'serviceWorker\'.*?</script>', '', body, flags=re.S)
-    return head.strip() + '\n' + body.strip() + '\n'
+    return ARTIFACT_SHELL + head.strip() + '\n' + body.strip() + '\n</body></html>\n'
 
 
 def main():

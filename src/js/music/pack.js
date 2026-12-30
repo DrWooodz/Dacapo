@@ -144,6 +144,14 @@ export function chordSymbols(notes, bars, { sig = 0, window = null } = {}) {
         if (seventh) best.k = seventh[1];
       }
       if (!best) continue;
+      // not a chord: fewer than three different notes, or most of what sounds is outside the chord (a
+      // melody passing through, a trill)
+      const tones = CHORDS[best.k].s.map(x => (best.root + x) % 12);
+      const distinct = weight.filter(x => x > 0).length;
+      const share = tones.reduce((a, p) => a + weight[p], 0) / total;
+      // (and its third must sound: an open fifth is neither major nor minor)
+      if (distinct < 3 || share < 0.6 || !weight[tones[1]] || tones.filter(p => weight[p] > 0).length < 2)
+        continue;
       const name = spell(60 + best.root);
       const sym = 'CDEFGAB'[name.l] + (name.a > 0 ? '♯' : name.a < 0 ? '♭' : '') + CHORDS[best.k].sym;
       if (!out.length || out[out.length - 1][1] !== sym) out.push([+t0.toFixed(4), sym]);
@@ -159,7 +167,7 @@ function majorScalePcs(sig) {
 }
 
 // a chord symbol back to its root and kind: 'E♭m7' -> {pc: 3, type: 'min7'} (null if it is not one)
-function parseChordSymbol(text) {
+export function parseChordSymbol(text) {
   const m = /^([A-G])([♯♭#b]?)(.*)$/.exec(String(text).trim());
   if (!m) return null;
   const type = Object.keys(CHORDS).find(k => CHORDS[k].sym === m[3]);
