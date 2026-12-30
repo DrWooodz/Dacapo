@@ -19,7 +19,7 @@ const HAND_OF = h => (h ? 'lh' : 'rh');
 function songNotes(pid) {
   const p = Library.get(pid);
   const bars = Library.bars(pid);
-  const notes = Library.notes(pid)
+  const notes = Library.fingered(pid)
     .filter(n => n.d > 0) // (grace notes are left to the score)
     .map((n, i) => ({
       i,
@@ -28,6 +28,7 @@ function songNotes(pid) {
       m: n.m,
       hand: HAND_OF(n.h),
       f: n.f || 0,
+      fs: !!n.fs, // a finger DaCapo suggests (the edition gives none)
       full: nameOf(spellAcc(n.m, n.acc)),
       name: nameOf(spellAcc(n.m, n.acc)).replace(/\d+$/, ''),
     }))

@@ -269,6 +269,10 @@ a {
   place-items: center;
   flex: none;
 }
+.iconbtn.sm {
+  width: 32px;
+  height: 32px;
+}
 .iconbtn svg {
   width: 18px;
   height: 18px;
@@ -373,6 +377,99 @@ main {
   main {
     grid-row: 2;
     padding-block: 24px 110px;
+  }
+}
+
+/* a phone held sideways: the navigation is a rail down the left, so the height goes to the music */
+@media (orientation: landscape) and (max-height: 560px) {
+  .app {
+    display: block;
+  }
+  .top,
+  .tabs {
+    position: fixed;
+    left: 0;
+    right: auto;
+    width: calc(68px + env(safe-area-inset-left, 0px));
+    padding: 0 0 0 env(safe-area-inset-left, 0px);
+    background: var(--bg);
+    border: 0;
+    border-right: 1px solid var(--line);
+  }
+  .top {
+    top: 0;
+    height: 96px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .brand {
+    display: none;
+  }
+  .chipbtn {
+    padding: 6px 8px;
+  }
+  .chipbtn #inputChipTxt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabs {
+    top: 96px;
+    bottom: 0;
+    height: auto;
+    align-self: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 4px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .tabs button {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 10.5px;
+    padding: 7px 2px;
+    margin: 0 6px;
+    border-radius: 8px;
+    justify-content: center;
+  }
+  .tabs button[aria-current='page'] {
+    background: var(--rh-soft);
+  }
+  main {
+    margin-left: calc(68px + env(safe-area-inset-left, 0px));
+    padding-left: 16px;
+    padding-block: 12px 24px;
+  }
+  .page {
+    gap: 12px;
+  }
+  .page .h1.pagetitle {
+    font-size: 26px;
+  }
+  .kb88 {
+    min-width: 0;
+  }
+  /* a piece's or a key's head on one line: back, title, the choice of way, and the corner link */
+  .session.compact {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+  }
+  .session.compact > .sess-top {
+    display: contents;
+  }
+  .session.compact > .sess-top > :last-child:not(:first-child) {
+    order: 9;
+    margin-left: auto;
+  }
+  .session.compact > .sections {
+    flex-basis: 100%;
+    order: 10;
   }
 }
 
@@ -704,6 +801,11 @@ svg.staff .fing.rh {
 }
 svg.staff .fing.lh {
   fill: var(--lh);
+}
+/* a finger DaCapo suggests, where the edition gives none: lighter and in italics */
+svg.staff .fing.sug {
+  font-style: italic;
+  opacity: 0.6;
 }
 svg.staff .csym {
   font-family: var(--f-ui);
@@ -1800,30 +1902,19 @@ svg.cof .ctr {
   flex-direction: column;
   gap: 8px;
 }
-.sp-bar,
-.sp-row {
+.sp-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
 }
-.sp-row {
-  flex-wrap: nowrap;
-}
-.sp-row .sp-progress {
-  flex: 1;
-}
-.sp-hands {
-  display: grid;
-  grid-template-columns: auto 1fr;
+.sp-hand {
+  display: inline-flex;
   align-items: center;
-  gap: 4px 10px;
+  gap: 5px;
 }
-.sp-hands > span {
+.sp-hand > span {
   color: var(--muted);
-}
-.sp-hands .seg {
-  justify-self: start;
 }
 .sp-tempo {
   display: inline-flex;
@@ -1873,6 +1964,11 @@ svg.cof .ctr {
   width: 100%;
   height: auto;
   max-height: 26vh;
+}
+.sp-legend {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sp-staff svg .note.lit {
   fill: var(--ok);
@@ -1925,6 +2021,76 @@ svg.cof .ctr {
   background: var(--bad);
 }
 
+/* ---------- the stage: one practice surface fills the screen (core/ui.js Stage) ---------- */
+body.staged {
+  overflow: hidden;
+}
+body.staged .top,
+body.staged .tabs {
+  visibility: hidden;
+}
+.staged {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  margin: 0;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  background: var(--bg);
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+.songplay.staged {
+  gap: 6px;
+  overflow: hidden;
+}
+.songplay.staged .sp-fall {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+}
+.songplay.staged .sp-canvas {
+  position: absolute;
+  inset: 0;
+}
+.songplay.staged .sp-staff svg {
+  max-height: 28vh;
+}
+.sp-key {
+  display: none;
+}
+.songplay.staged .sp-status,
+.songplay.staged .sp-key {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  pointer-events: none;
+}
+.songplay.staged .sp-status {
+  left: 4px;
+  min-height: 0;
+}
+.songplay.staged .sp-key {
+  display: block;
+  right: 4px;
+  color: var(--muted);
+}
+.songplay.staged .sp-legend {
+  display: none;
+}
+.songplay.staged .sp-progress {
+  height: 10px;
+  flex: none;
+}
+.songplay.staged > * {
+  flex: none;
+}
+
 /* ---------- a piece's theory (views/songs.js) ---------- */
 .theory {
   border-top: 1px solid var(--line);
@@ -1952,4 +2118,35 @@ svg.cof .ctr {
   font-style: normal;
   color: var(--muted);
   font-size: 0.85em;
+}
+.player.staged,
+.plycard.staged {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 10px;
+}
+.player.staged > *,
+.plycard.staged > * {
+  flex: none;
+}
+.player.staged {
+  gap: 6px;
+}
+.player.staged .pl-stage svg.staff {
+  max-height: 26vh;
+}
+.player.staged .kbwrap svg {
+  max-height: 22vh;
+}
+.player.staged .pl-msg {
+  min-height: 26px;
+}
+@media (max-width: 600px) {
+  .songplay.staged .sp-key {
+    display: none;
+  }
+  .songplay.staged .sp-legend {
+    display: block;
+  }
 }

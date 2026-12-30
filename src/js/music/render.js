@@ -484,7 +484,7 @@ export function pieceStaffSVG({
         if (n.f && n.step >= 0) {
           const above = s === 0;
           const fy = above ? Math.min(y - 12, tops[0] - 6) : Math.max(y + 18, tops[1] + 52);
-          body += `<text class="fing ${n.fcls || ''}" x="${ix + 6}" y="${fy}">${n.f}</text>`;
+          body += `<text class="fing ${n.fcls || ''}${n.fsug ? ' sug' : ''}" x="${ix + 6}" y="${fy}">${n.f}</text>`;
         }
       });
     });

@@ -8,7 +8,15 @@ import { AudioEngine } from '../core/audio.js';
 import { bindSegs, closeBtn, go, onUnmount, openSheet, seg, UI } from '../core/ui.js';
 import { scoreText } from '../core/files.js';
 import { MAJOR_KEYS, MINOR_KEYS, prettyKey } from '../music/theory.js';
-import { COMPOSERS, ERAS, LEVEL_NAMES, Library, listenUrl, scoreUrl } from '../music/library.js';
+import {
+  COMPOSERS,
+  ERAS,
+  fingerSource,
+  LEVEL_NAMES,
+  Library,
+  listenUrl,
+  scoreUrl,
+} from '../music/library.js';
 import { parseMusicXML, pieceFromScore } from '../music/musicxml.js';
 import { majorOfSig, minorOfSig, pieceInfo, sigText } from '../music/pieceinfo.js';
 import { moodName, moodSig, tonicName } from '../music/moods.js';
@@ -225,6 +233,7 @@ export function pieceSheet(pid) {
        </div>
      </div>
      <p class="small">${esc(meter)}${meter && keyName ? ' · ' : ''}${esc(keyName)}</p>
+     <p class="small">${esc(fingerSource(pid))}</p>
      ${theoryHTML(pid)}
      <div class="row">
        <button class="btn" type="button" id="psHear">Hear the opening</button>
@@ -287,13 +296,15 @@ function piecePage(page, pid, itemParam, wayParam) {
   onUnmount(() => along && along.destroy());
   onUnmount(() => AudioEngine.stopAll());
   page.innerHTML = `
-    <section class="session">
+    <section class="session compact">
       <div class="sess-top">
         <button class="btn sm ghost" type="button" id="sgBack">← Songs</button>
         <button class="btn sm ghost" type="button" id="sgInfo">About the piece</button>
       </div>
-      <h1 class="h1 pagetitle">${esc(P.t)}</h1>
-      <p class="small">${esc(P.c === 'tunes' ? P.sub : (COMPOSERS[P.c] || {}).n || '')} · ♩ ${P.bpm} · ${esc(LEVEL_NAMES[P.lvl] || '')}</p>
+      <div class="stack" style="gap:2px">
+        <h1 class="h1 pagetitle">${esc(P.t)}</h1>
+        <p class="small">${esc(P.c === 'tunes' ? P.sub : (COMPOSERS[P.c] || {}).n || '')} · ♩ ${P.bpm} · ${esc(LEVEL_NAMES[P.lvl] || '')}</p>
+      </div>
       ${seg(
         'sgWay',
         [

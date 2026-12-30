@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.0
+
+- **Fingering for every piece.** Where an edition gives fingers, those are shown; where it gives none, or only some, DaCapo suggests the rest. Suggestions are marked as suggestions: in italics and lighter, on the score and the falling notes, and each piece says whose fingering it shows. They are worked out from rules for hand spans and finger strength, after Parncutt's model; with the editions' own fingers hidden, they agree with them two times in three, and are within one finger nine times in ten.
+- **Made for a phone held sideways:**
+  - The sections are a rail down the left, so the height goes to the music. A piece's or a key's head fits on one line.
+  - Playing along fills the screen: one row of controls, the score, then falling notes and a keyboard that take the height that is left. The screen stays on while it is up. The corner button gives the page back.
+  - Drills in Practice and the keyboard in Play can fill the screen the same way.
+
 ## 2.4.0
 
 - **Play along** with any piece in Songs, yours included:

@@ -2,16 +2,23 @@
    its notes lighting up as they are played; below it the notes fall onto the keyboard, each with its name
    and finger. The engine is learn/songplay.js. */
 import { Log } from '../core/log.js';
-import { $, $$, clamp, fmtTime } from '../core/util.js';
+import { $, $$, clamp, esc, fmtTime } from '../core/util.js';
 import { Store } from '../core/store.js';
 import { Input } from '../core/input.js';
-import { bindSegs, seg } from '../core/ui.js';
+import { bindSegs, seg, Stage, stageBtn } from '../core/ui.js';
 import { isBlack, pieceStaffSVG } from '../music/render.js';
-import { Library } from '../music/library.js';
+import { fingerSource, Library } from '../music/library.js';
 import { barAt, bestOf, createSongPlayer, keepRun } from '../learn/songplay.js';
 
 const PAGE = 4; // bars of score at a time
 const LOOK = 4; // beats of falling notes above the keyboard
+
+// on the stage, a word on whose fingers they are (the page has the whole sentence)
+const FINGER_KEY = {
+  all: 'Fingers: the edition’s',
+  some: 'Fingers in italics: DaCapo’s suggestions',
+  none: 'Fingers: DaCapo’s suggestions',
+};
 
 const HAND_OPTS = [
   ['you', 'You'],
@@ -57,8 +64,9 @@ export function mountSongPlay(root, pid, { onRecap } = {}) {
   const nb = bars.length - 1;
 
   root.innerHTML = `
-    <div class="card songplay">
-      <div class="sp-bar">
+    <div class="card songplay" data-stageable>
+      <div class="sp-tools">
+        ${stageBtn}
         <button class="btn cover sm" type="button" id="spGo">Start</button>
         ${seg(
           'spMode',
@@ -74,24 +82,26 @@ export function mountSongPlay(root, pid, { onRecap } = {}) {
           <span class="mono" id="spPct"></span>
           <button class="iconbtn sm" type="button" data-pct="5" aria-label="Faster">+</button>
         </span>
+        <span class="sp-hand small" title="Right hand"><span>Right</span>${seg('spRh', HAND_OPTS, P.o.hands.rh, 'sm')}</span>
+        <span class="sp-hand small" title="Left hand"><span>Left</span>${seg('spLh', HAND_OPTS, P.o.hands.lh, 'sm')}</span>
+        <span class="sp-tempo">
+          <button class="iconbtn sm" type="button" id="spMetro" aria-label="Metronome" title="Metronome">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5zM12 7v9M12 16l5-6"/></svg></button>
+          <button class="iconbtn sm" type="button" id="spLoop" aria-label="Loop this section" title="Loop this section">
+            <svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
+        </span>
       </div>
-      <div class="sp-hands small">
-        <span>Right hand</span>${seg('spRh', HAND_OPTS, P.o.hands.rh, 'sm')}
-        <span>Left hand</span>${seg('spLh', HAND_OPTS, P.o.hands.lh, 'sm')}
+      <div class="sp-progress" id="spProg" role="slider" aria-label="Where in the piece" tabindex="0">
+        <div class="sp-loop" id="spLoopBand" hidden></div><div class="sp-fill" id="spFill"></div>
       </div>
-      <div class="sp-row">
-        <button class="iconbtn sm" type="button" id="spMetro" aria-label="Metronome" title="Metronome">
-          <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5zM12 7v9M12 16l5-6"/></svg></button>
-        <button class="iconbtn sm" type="button" id="spLoop" aria-label="Loop this section" title="Loop this section">
-          <svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
-        <div class="sp-progress" id="spProg" role="slider" aria-label="Where in the piece" tabindex="0">
-          <div class="sp-loop" id="spLoopBand" hidden></div><div class="sp-fill" id="spFill"></div>
-        </div>
-      </div>
-      <div class="sp-status small" id="spStatus" aria-live="polite"></div>
       <div id="spRecap"></div>
       <div class="sp-staff" id="spStaff"></div>
-      <canvas class="sp-canvas" id="spCanvas" aria-label="Falling notes and keyboard"></canvas>
+      <div class="sp-fall" id="spFall">
+        <div class="sp-status small" id="spStatus" aria-live="polite"></div>
+        <span class="sp-key small">${esc(FINGER_KEY[Library.fingering(pid)])}</span>
+        <canvas class="sp-canvas" id="spCanvas" aria-label="Falling notes and keyboard"></canvas>
+      </div>
+      <p class="small sp-legend">${esc(fingerSource(pid))}</p>
     </div>`;
   const $r = s => $(s, root);
 
@@ -147,6 +157,7 @@ export function mountSongPlay(root, pid, { onRecap } = {}) {
     if (st.status === 'running' || st.status === 'countin') P.stop('stopped');
     else {
       $r('#spRecap').innerHTML = '';
+      Stage.enter($r('.songplay')); // playing takes the whole screen; the corner button gives the page back
       P.start(st.status === 'done' ? null : undefined);
     }
   };
@@ -309,8 +320,14 @@ export function mountSongPlay(root, pid, { onRecap } = {}) {
     view.min = Math.min(whites.length, Math.max(15, Math.floor(w / 18)));
     view.n = Math.max(view.min, Math.min(view.n, whites.length));
     view.off = clamp(view.off, 0, whites.length - view.n);
-    const kbH = clamp((w / view.n) * 4.2, 56, Math.min(110, window.innerHeight * 0.2));
-    const fallH = clamp(Math.round(window.innerHeight * 0.34), 120, 340);
+    // on the stage the notes fill the height left; on the page they take a share of the window
+    const room = Stage.el && Stage.el.contains(cv) ? $r('#spFall').clientHeight : 0;
+    let kbH = clamp((w / view.n) * 4.2, 56, Math.min(110, window.innerHeight * 0.2));
+    let fallH = clamp(Math.round(window.innerHeight * 0.34), 120, 340);
+    if (room) {
+      kbH = clamp((w / view.n) * 4.2, 50, Math.min(130, room * 0.4));
+      fallH = Math.max(60, room - kbH);
+    }
     const h = Math.round(fallH + kbH);
     cv.style.height = h + 'px';
     cv.width = Math.round(w * dpr);
@@ -404,14 +421,19 @@ export function mountSongPlay(root, pid, { onRecap } = {}) {
           ctx.fillStyle = '#fff';
           ctx.font = `600 ${font}px ${colors.font}`;
           ctx.fillText(n.name, k.x + k.w / 2, yBottom - font * 0.75);
+          // (a suggested finger, where the edition gives none, is in italics and lighter)
           if (n.f && hgt >= font * 2.4) {
-            ctx.font = `500 ${font * 0.85}px ${colors.font}`;
+            ctx.font = `${n.fs ? 'italic ' : ''}500 ${font * 0.85}px ${colors.font}`;
+            if (n.fs) ctx.globalAlpha = 0.75;
             ctx.fillText(String(n.f), k.x + k.w / 2, yBottom - font * 1.9);
+            ctx.globalAlpha = 1;
           }
         } else if (yBottom > 10 && yBottom <= fallH && n.f) {
           ctx.fillStyle = colors.ink;
-          ctx.font = `600 ${font * 0.85}px ${colors.font}`;
+          ctx.font = `${n.fs ? 'italic ' : ''}600 ${font * 0.85}px ${colors.font}`;
+          if (n.fs) ctx.globalAlpha = 0.6;
           ctx.fillText(String(n.f), k.x + k.w / 2, y - font * 0.6);
+          ctx.globalAlpha = 1;
         }
       }),
     );
@@ -467,7 +489,7 @@ export function mountSongPlay(root, pid, { onRecap } = {}) {
       if (!n.f) return;
       const k = keyX(n.m);
       ctx.fillStyle = colors.ink;
-      ctx.font = `700 ${Math.min(12, geo.ww * 0.6)}px ${colors.font}`;
+      ctx.font = `${n.fs ? 'italic ' : ''}700 ${Math.min(12, geo.ww * 0.6)}px ${colors.font}`;
       ctx.fillText(String(n.f), k.x + k.w / 2, y0 + (isBlack(n.m) ? geo.bh - 9 : kbH - 22));
     });
   }
@@ -572,15 +594,20 @@ export function mountSongPlay(root, pid, { onRecap } = {}) {
     });
   }
 
+  let lastW = 0;
   const onResize = () => {
+    if (dead) return;
     layout();
-    paintScore(true);
+    if (geo.w !== lastW) paintScore(true);
+    lastW = geo.w;
   };
   readColors();
   layout();
   paintBar();
   paintScore(true);
   window.addEventListener('resize', onResize);
+  const ro = window.ResizeObserver ? new ResizeObserver(() => requestAnimationFrame(onResize)) : null;
+  if (ro) ro.observe($r('#spFall'));
   const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
   const onTheme = () => readColors();
   if (mq && mq.addEventListener) mq.addEventListener('change', onTheme);
@@ -591,6 +618,7 @@ export function mountSongPlay(root, pid, { onRecap } = {}) {
       dead = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      if (ro) ro.disconnect();
       if (mq && mq.removeEventListener) mq.removeEventListener('change', onTheme);
       if (P.st.status === 'running') P.stop('left');
       P.destroy();

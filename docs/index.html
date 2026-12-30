@@ -293,6 +293,10 @@ a {
   place-items: center;
   flex: none;
 }
+.iconbtn.sm {
+  width: 32px;
+  height: 32px;
+}
 .iconbtn svg {
   width: 18px;
   height: 18px;
@@ -397,6 +401,99 @@ main {
   main {
     grid-row: 2;
     padding-block: 24px 110px;
+  }
+}
+
+/* a phone held sideways: the navigation is a rail down the left, so the height goes to the music */
+@media (orientation: landscape) and (max-height: 560px) {
+  .app {
+    display: block;
+  }
+  .top,
+  .tabs {
+    position: fixed;
+    left: 0;
+    right: auto;
+    width: calc(68px + env(safe-area-inset-left, 0px));
+    padding: 0 0 0 env(safe-area-inset-left, 0px);
+    background: var(--bg);
+    border: 0;
+    border-right: 1px solid var(--line);
+  }
+  .top {
+    top: 0;
+    height: 96px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .brand {
+    display: none;
+  }
+  .chipbtn {
+    padding: 6px 8px;
+  }
+  .chipbtn #inputChipTxt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabs {
+    top: 96px;
+    bottom: 0;
+    height: auto;
+    align-self: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 4px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .tabs button {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 10.5px;
+    padding: 7px 2px;
+    margin: 0 6px;
+    border-radius: 8px;
+    justify-content: center;
+  }
+  .tabs button[aria-current='page'] {
+    background: var(--rh-soft);
+  }
+  main {
+    margin-left: calc(68px + env(safe-area-inset-left, 0px));
+    padding-left: 16px;
+    padding-block: 12px 24px;
+  }
+  .page {
+    gap: 12px;
+  }
+  .page .h1.pagetitle {
+    font-size: 26px;
+  }
+  .kb88 {
+    min-width: 0;
+  }
+  /* a piece's or a key's head on one line: back, title, the choice of way, and the corner link */
+  .session.compact {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+  }
+  .session.compact > .sess-top {
+    display: contents;
+  }
+  .session.compact > .sess-top > :last-child:not(:first-child) {
+    order: 9;
+    margin-left: auto;
+  }
+  .session.compact > .sections {
+    flex-basis: 100%;
+    order: 10;
   }
 }
 
@@ -728,6 +825,11 @@ svg.staff .fing.rh {
 }
 svg.staff .fing.lh {
   fill: var(--lh);
+}
+/* a finger DaCapo suggests, where the edition gives none: lighter and in italics */
+svg.staff .fing.sug {
+  font-style: italic;
+  opacity: 0.6;
 }
 svg.staff .csym {
   font-family: var(--f-ui);
@@ -1824,30 +1926,19 @@ svg.cof .ctr {
   flex-direction: column;
   gap: 8px;
 }
-.sp-bar,
-.sp-row {
+.sp-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
 }
-.sp-row {
-  flex-wrap: nowrap;
-}
-.sp-row .sp-progress {
-  flex: 1;
-}
-.sp-hands {
-  display: grid;
-  grid-template-columns: auto 1fr;
+.sp-hand {
+  display: inline-flex;
   align-items: center;
-  gap: 4px 10px;
+  gap: 5px;
 }
-.sp-hands > span {
+.sp-hand > span {
   color: var(--muted);
-}
-.sp-hands .seg {
-  justify-self: start;
 }
 .sp-tempo {
   display: inline-flex;
@@ -1897,6 +1988,11 @@ svg.cof .ctr {
   width: 100%;
   height: auto;
   max-height: 26vh;
+}
+.sp-legend {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sp-staff svg .note.lit {
   fill: var(--ok);
@@ -1949,6 +2045,76 @@ svg.cof .ctr {
   background: var(--bad);
 }
 
+/* ---------- the stage: one practice surface fills the screen (core/ui.js Stage) ---------- */
+body.staged {
+  overflow: hidden;
+}
+body.staged .top,
+body.staged .tabs {
+  visibility: hidden;
+}
+.staged {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  margin: 0;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  background: var(--bg);
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+.songplay.staged {
+  gap: 6px;
+  overflow: hidden;
+}
+.songplay.staged .sp-fall {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+}
+.songplay.staged .sp-canvas {
+  position: absolute;
+  inset: 0;
+}
+.songplay.staged .sp-staff svg {
+  max-height: 28vh;
+}
+.sp-key {
+  display: none;
+}
+.songplay.staged .sp-status,
+.songplay.staged .sp-key {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  pointer-events: none;
+}
+.songplay.staged .sp-status {
+  left: 4px;
+  min-height: 0;
+}
+.songplay.staged .sp-key {
+  display: block;
+  right: 4px;
+  color: var(--muted);
+}
+.songplay.staged .sp-legend {
+  display: none;
+}
+.songplay.staged .sp-progress {
+  height: 10px;
+  flex: none;
+}
+.songplay.staged > * {
+  flex: none;
+}
+
 /* ---------- a piece's theory (views/songs.js) ---------- */
 .theory {
   border-top: 1px solid var(--line);
@@ -1976,6 +2142,37 @@ svg.cof .ctr {
   font-style: normal;
   color: var(--muted);
   font-size: 0.85em;
+}
+.player.staged,
+.plycard.staged {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 10px;
+}
+.player.staged > *,
+.plycard.staged > * {
+  flex: none;
+}
+.player.staged {
+  gap: 6px;
+}
+.player.staged .pl-stage svg.staff {
+  max-height: 26vh;
+}
+.player.staged .kbwrap svg {
+  max-height: 22vh;
+}
+.player.staged .pl-msg {
+  min-height: 26px;
+}
+@media (max-width: 600px) {
+  .songplay.staged .sp-key {
+    display: none;
+  }
+  .songplay.staged .sp-legend {
+    display: block;
+  }
 }
 </style>
   </head>
@@ -2032,7 +2229,7 @@ svg.cof .ctr {
 /* Facts about this copy of the app. python3 build.py fills in BUILD and APP_VERSION;
    running straight from src/ shows 'dev'. */
 const BUILD = 'site';
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 // opened inside the Claude app (artifact viewer), where progress syncs to the Claude account
 const IN_CLAUDE = !!(window.claude && window.claude.use);
 
@@ -3463,6 +3660,7 @@ function go(view, params = {}) {
     }
   });
   UI.cleanup = [];
+  Stage.exit();
   closeSheet();
   Log.ev('view ' + view, Object.keys(params).length ? params : undefined);
   UI.view = view;
@@ -3556,8 +3754,74 @@ function closeSheet() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeSheet();
+  if (e.key !== 'Escape') return;
+  if ($('.sheet')) closeSheet();
+  else Stage.exit();
 });
+
+/* The stage: one practice surface fills the screen while you play, the app's navigation tucked away and the
+   screen kept awake. A surface offers it with a [data-stage] button (stageBtn); the button toggles it. */
+const STAGE_IN = '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>';
+const STAGE_OUT = '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>';
+const stageBtn = `<button class="iconbtn sm" type="button" data-stage aria-label="Fill the screen"
+  title="Fill the screen"><svg viewBox="0 0 24 24">${STAGE_IN}</svg></button>`;
+const Stage = {
+  el: null,
+  lock: null,
+  enter(el) {
+    if (!el || this.el === el) return;
+    this.exit();
+    this.el = el;
+    el.classList.add('staged');
+    document.body.classList.add('staged');
+    this.paint();
+    this.awake();
+    window.dispatchEvent(new Event('resize'));
+  },
+  exit() {
+    const el = this.el;
+    if (!el) return;
+    this.el = null;
+    el.classList.remove('staged');
+    document.body.classList.remove('staged');
+    this.paint(el);
+    if (this.lock) this.lock.release().catch(() => {});
+    this.lock = null;
+    window.dispatchEvent(new Event('resize'));
+    if (el.isConnected) el.scrollIntoView({ block: 'nearest' });
+  },
+  toggle(el) {
+    if (this.el === el) this.exit();
+    else this.enter(el);
+  },
+  paint(el = this.el) {
+    if (!el) return;
+    const on = this.el === el;
+    $$('[data-stage]', el).forEach(b => {
+      b.setAttribute('aria-label', on ? 'Back to the page' : 'Fill the screen');
+      b.title = b.getAttribute('aria-label');
+      b.innerHTML = `<svg viewBox="0 0 24 24">${on ? STAGE_OUT : STAGE_IN}</svg>`;
+    });
+  },
+  // the screen stays on while the stage is up (where the browser allows it)
+  async awake() {
+    if (!this.el || this.lock || document.visibilityState !== 'visible') return;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (this.el) this.lock = lock;
+      else lock.release().catch(() => {});
+      lock.addEventListener('release', () => {
+        if (this.lock === lock) this.lock = null;
+      });
+    } catch (e) {}
+  },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-stage]');
+  const el = b && b.closest('[data-stageable]');
+  if (el) Stage.toggle(el);
+});
+document.addEventListener('visibilitychange', () => Stage.awake());
 
 const closeBtn = `<button class="iconbtn" type="button" data-closebtn aria-label="Close">
   <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
@@ -4007,6 +4271,208 @@ function spellAcc(m, alt) {
   return N(l, alt, Math.floor((m - alt) / 12) - 1);
 }
 
+// ---- music/fingering.js ----
+/* Suggested fingering, for notes an edition leaves unfingered (pure). Each hand is fingered on its own,
+   note group by note group (a single note or a chord), choosing the fingers with the least cost over the
+   whole line, so a passage is fingered as a whole, not note by note. The costs follow the rules pianists
+   and fingering studies use (after Parncutt et al., 1997): each pair of fingers has a span it covers
+   comfortably and one it can reach at all; the thumb can pass under (and fingers over it), other fingers
+   do not cross; the 4th and 5th are weaker; the thumb and 5th avoid black keys among white ones; one finger
+   does not play two different notes in a row. A finger the edition gives is kept, and the line is fingered
+   around it. These are suggestions, and the app marks them as such. */
+
+const BLACK = new Set([1, 3, 6, 8, 10]);
+const isBlackKey = m => BLACK.has(((m % 12) + 12) % 12);
+
+/* spans for a pair of fingers (lower finger first), in semitones from the lower finger's note to the
+   higher finger's, in the right hand: [min practical, min comfortable, min relaxed, max relaxed, max
+   comfortable, max practical]. A negative span is a crossing (only with the thumb). */
+const SPAN = {
+  '1-2': [-5, -3, 1, 5, 8, 10],
+  '1-3': [-4, -2, 3, 7, 10, 12],
+  '1-4': [-3, -1, 5, 9, 11, 13],
+  '1-5': [-1, 1, 7, 10, 13, 15],
+  '2-3': [1, 1, 1, 2, 3, 5],
+  '2-4': [1, 2, 3, 4, 5, 7],
+  '2-5': [2, 4, 5, 6, 8, 10],
+  '3-4': [1, 1, 1, 2, 2, 4],
+  '3-5': [1, 2, 3, 5, 7, 8],
+  '4-5': [1, 1, 1, 2, 3, 5],
+};
+
+// the cost of playing note b with finger fb right after note a with finger fa (one hand; LH mirrored).
+// legato: b follows a at once in a single line (a melody, not a hand moving from chord to chord)
+function fingerStepCost(a, fa, b, fb, lh, legato = true) {
+  // the same finger on another note: no legato that way; between chords or after a gap, just a move
+  if (fa === fb) return a === b ? 0 : legato ? 9 : 0.5 + Math.abs(b - a) * 0.15;
+  let lo = fa;
+  let hi = fb;
+  let span = lh ? a - b : b - a;
+  if (fa > fb) {
+    lo = fb;
+    hi = fa;
+    span = -span;
+  }
+  const [minP, minC, minR, maxR, maxC, maxP] = SPAN[`${lo}-${hi}`];
+  let c = 0;
+  if (span < minP || span > maxP) c += 20; // out of reach, or a crossing the fingers cannot make
+  if (span > maxC) c += 2 * (span - maxC); // a stretch
+  if (span < minC) c += 2 * (minC - span);
+  if (span > maxR) c += span - maxR; // larger than relaxed
+  if (span < minR && span >= 0) c += (minR - span) * (lo === 1 ? 1 : 2); // (a crossing is costed below)
+  // passing the thumb: fine on white keys, harder when the thumb takes a black one
+  if (span < 0 && lo === 1) c += isBlackKey(lo === fa ? a : b) ? 3 : 1;
+  if (fb === 4) c += 0.2; // the weaker fingers, a little
+  if (fb === 5) c += 0.25;
+  // a hand in position: about a key per finger (a 3rd between 1 and 3, not 1 and 2)
+  c += Math.abs(span - (hi - lo) * 1.75) * 0.15;
+  if (fa === 3 && fb === 4) c += 0.5; // 3 and 4 in a row are the least independent
+  return c;
+}
+// a black key for the thumb or the 5th finger
+const fingerKeyCost = (m, f) => (isBlackKey(m) && (f === 1 || f === 5) ? (f === 1 ? 2 : 1) : 0);
+
+// the finger choices for a group of notes sounding together (ascending): fingers rising with pitch in the
+// right hand and falling in the left, each chord in reach of the hand
+function fingerChoices(ms, lh, fixed) {
+  const k = ms.length;
+  const out = [];
+  const rec = (i, start, acc) => {
+    if (i === k) return out.push(acc.slice());
+    for (let f = start; f <= 5; f++) {
+      acc.push(f);
+      rec(i + 1, f + 1, acc);
+      acc.pop();
+    }
+  };
+  rec(0, 1, []);
+  return out
+    .map(fs => (lh ? fs.slice().reverse() : fs)) // (left hand: the lowest note takes the highest finger)
+    .filter(fs => fs.every((f, i) => !fixed[i] || fixed[i] === f))
+    .map(fs => {
+      let c = 0;
+      for (let i = 0; i + 1 < k; i++) {
+        // within a chord, only the reach matters
+        const a = Math.min(fs[i], fs[i + 1]);
+        const b = Math.max(fs[i], fs[i + 1]);
+        const span = ms[i + 1] - ms[i];
+        const [, minC, , , maxC, maxP] = SPAN[`${a}-${b}`];
+        const [, , minR, maxR] = SPAN[`${a}-${b}`];
+        if (span > maxP) c += 20;
+        if (span > maxC) c += 2 * (span - maxC);
+        if (span < minC) c += 2 * (minC - span);
+        if (span > maxR) c += span - maxR;
+        if (span < minR) c += minR - span;
+        c += Math.abs(span - (b - a) * 1.75) * 0.15; // (a key per finger, as in a melody)
+      }
+      ms.forEach((m, i) => (c += fingerKeyCost(m, fs[i])));
+      return { fs, c };
+    });
+}
+
+/* notes: [{t, d, m, h, f}] (h 0 right hand, 1 left; f the edition's finger or 0). Returns a finger for
+   every note (the edition's where it has one, else the suggestion), as an array in the same order, and
+   which of them are suggested. */
+function suggestFingers(notes) {
+  const fing = notes.map(n => n.f || 0);
+  const suggested = notes.map(() => false);
+  for (const h of [0, 1]) {
+    const lh = h === 1;
+    // the hand's note groups, in time order
+    const idx = notes.map((n, i) => i).filter(i => notes[i].h === h && notes[i].d > 0);
+    idx.sort((x, y) => notes[x].t - notes[y].t || notes[x].m - notes[y].m);
+    const groups = [];
+    for (const i of idx) {
+      const g = groups[groups.length - 1];
+      if (g && Math.abs(notes[g.ix[0]].t - notes[i].t) < 1e-3) {
+        if (!g.ix.some(j => notes[j].m === notes[i].m)) g.ix.push(i);
+        else g.dupes.push(i);
+      } else groups.push({ ix: [i], dupes: [] });
+    }
+    // too many notes for one hand at once (a misplaced voice): leave that group unfingered
+    const usable = groups.filter(g => g.ix.length <= 5);
+    if (!usable.length) continue;
+    // Viterbi over the groups: the cheapest fingering of the whole line
+    const layers = usable.map(g => {
+      const ms = g.ix.map(i => notes[i].m);
+      return {
+        g,
+        ms,
+        opts: fingerChoices(
+          ms,
+          lh,
+          g.ix.map(i => fing[i]),
+        ),
+      };
+    });
+    layers.forEach(L => {
+      // (an edition's fingers that no shape fits: fall back to any shape)
+      if (!L.opts.length)
+        L.opts = fingerChoices(
+          L.ms,
+          lh,
+          L.ms.map(() => 0),
+        );
+    });
+    const best = [layers[0].opts.map(o => o.c)];
+    const back = [layers[0].opts.map(() => -1)];
+    for (let k = 1; k < layers.length; k++) {
+      const P = layers[k - 1];
+      const L = layers[k];
+      // after a rest, or a long note, the hand can move freely: the step counts for less
+      const gap = notes[L.g.ix[0]].t - Math.max(...P.g.ix.map(i => notes[i].t + notes[i].d));
+      const free = gap > 0.5 ? 0.25 : 1;
+      const legato = gap < 0.05 && P.ms.length === 1 && L.ms.length === 1;
+      const row = [];
+      const from = [];
+      L.opts.forEach(o => {
+        let bc = Infinity;
+        let bj = 0;
+        P.opts.forEach((p, j) => {
+          // the move from the last group: lowest to lowest and highest to highest note
+          const lo = fingerStepCost(P.ms[0], p.fs[0], L.ms[0], o.fs[0], lh, legato);
+          const hiP = P.ms.length - 1;
+          const hiL = L.ms.length - 1;
+          const hi = hiP || hiL ? fingerStepCost(P.ms[hiP], p.fs[hiP], L.ms[hiL], o.fs[hiL], lh, legato) : lo;
+          // (with time to move, a leap is the hand moving, not a stretch: it costs little)
+          let step = hiP || hiL ? (lo + hi) / 2 : lo;
+          if (gap >= 0.2) step = Math.min(step, 1);
+          const c = best[k - 1][j] + step * free;
+          if (c < bc) {
+            bc = c;
+            bj = j;
+          }
+        });
+        row.push(bc + o.c);
+        from.push(bj);
+      });
+      best.push(row);
+      back.push(from);
+    }
+    // walk back and write the fingers
+    let j = best[best.length - 1].indexOf(Math.min(...best[best.length - 1]));
+    for (let k = layers.length - 1; k >= 0; k--) {
+      const L = layers[k];
+      L.g.ix.forEach((i, q) => {
+        if (!fing[i]) {
+          fing[i] = L.opts[j].fs[q];
+          suggested[i] = true;
+        }
+      });
+      // a note doubled in another voice takes the same finger
+      L.g.dupes.forEach(i => {
+        const twin = L.g.ix.find(x => notes[x].m === notes[i].m);
+        if (!fing[i]) {
+          fing[i] = fing[twin];
+          suggested[i] = suggested[twin];
+        }
+      });
+      j = back[k][j];
+    }
+  }
+  return { fing, suggested };
+}
+
 // ---- music/library.js ----
 /* The built-in music. Pieces come from public-domain and Creative Commons editions typeset by
  * volunteers of the Mutopia Project (tools/build_library.py reads their LilyPond sources and checks
@@ -4055,6 +4521,15 @@ const LEVEL_NAMES = [
   'Advanced',
   'Very advanced',
 ];
+
+// where a piece's fingering comes from, in a sentence
+function fingerSource(id) {
+  const f = Library.fingering(id);
+  if (f === 'all') return 'Fingering from the edition.';
+  if (f === 'some')
+    return 'Fingering: the edition’s where it gives one; the rest, in italics, are DaCapo’s suggestions.';
+  return 'Fingering: this edition gives none. The fingers shown, in italics, are DaCapo’s suggestions.';
+}
 
 const listenUrl = p =>
   'https://www.youtube.com/results?search_query=' +
@@ -4248,13 +4723,30 @@ const Library = {
     });
     return c;
   },
+  /* the notes with a finger on each: the edition's where it gives one, else DaCapo's suggestion
+     (music/fingering.js), marked fs so it can be shown as a suggestion */
+  fingered(id) {
+    const key = 'fingered:' + id;
+    if (this.cache.has(key)) return this.cache.get(key);
+    const notes = this.notes(id);
+    const { fing, suggested } = suggestFingers(notes);
+    const out = notes.map((n, i) => ({ ...n, f: fing[i] || 0, fs: suggested[i] }));
+    this.cache.set(key, out);
+    return out;
+  },
+  // how much of a piece the edition fingers: 'all' (nearly), 'some' or 'none'
+  fingering(id) {
+    const ns = this.notes(id).filter(n => n.d > 0);
+    const k = ns.filter(n => n.f).length;
+    return k >= ns.length * 0.9 ? 'all' : k ? 'some' : 'none';
+  },
   // the notes of a bar range; grace notes just before the first bar belong to it
   range(id, a, z) {
     const bars = this.bars(id);
     const s0 = bars[a],
       s1 = bars[Math.min(z, bars.length - 1)];
     const eps = 0.2;
-    return this.notes(id).filter(
+    return this.fingered(id).filter(
       n =>
         n.t >= s0 - (n.d === 0 ? eps : 0) &&
         (n.t < s1 - (n.d === 0 ? eps : 0) || (z >= bars.length - 1 && n.t <= s1)),
@@ -4289,6 +4781,7 @@ const Library = {
             st: n.s ? 'b' : 't',
             f: n.f || '',
             fcls: n.h ? 'lh' : 'rh',
+            fsug: !!n.fs, // (the finger is DaCapo's suggestion)
             d: n.d,
             t: n.t - s0,
           })),
@@ -6427,7 +6920,7 @@ function pieceStaffSVG({
         if (n.f && n.step >= 0) {
           const above = s === 0;
           const fy = above ? Math.min(y - 12, tops[0] - 6) : Math.max(y + 18, tops[1] + 52);
-          body += `<text class="fing ${n.fcls || ''}" x="${ix + 6}" y="${fy}">${n.f}</text>`;
+          body += `<text class="fing ${n.fcls || ''}${n.fsug ? ' sug' : ''}" x="${ix + 6}" y="${fy}">${n.f}</text>`;
         }
       });
     });
@@ -7372,9 +7865,10 @@ const Player = {
     /* ---------- layout ---------- */
     const k = P.def.kind;
     root.innerHTML = `
-      <div class="player card" data-kind="${k}">
+      <div class="player card" data-kind="${k}" data-stageable>
         <div class="pl-head">
           <div class="pl-title"><b id="plTitle"></b><span class="small" id="plSub"></span></div>
+          ${stageBtn}
           <button class="iconbtn" type="button" id="plAbout" aria-label="About this drill" title="About this drill" ${about || src.about ? '' : 'hidden'}>
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
           </button>
@@ -10642,14 +11136,14 @@ const playView = (page, params = {}) => {
     }
     ${connectNotice()}
     <div id="plyReadback"></div>
-    <section class="card stack">
+    <section class="card stack plycard" data-stageable>
       <div class="readout">
         <div class="stack" style="gap:2px;min-width:0">
           <div class="chordname" id="plyChord">–</div>
           <div class="small" id="plyLong">Play a chord or a few notes</div>
         </div>
         <div class="stack" style="align-items:flex-end;gap:4px">
-          <span class="tag" id="plyPedal">Pedal up</span>
+          <span class="row" style="gap:6px"><span class="tag" id="plyPedal">Pedal up</span>${stageBtn}</span>
           <span class="small mono" id="plyVel"></span>
         </div>
       </div>
@@ -11667,7 +12161,7 @@ const HAND_OF = h => (h ? 'lh' : 'rh');
 function songNotes(pid) {
   const p = Library.get(pid);
   const bars = Library.bars(pid);
-  const notes = Library.notes(pid)
+  const notes = Library.fingered(pid)
     .filter(n => n.d > 0) // (grace notes are left to the score)
     .map((n, i) => ({
       i,
@@ -11676,6 +12170,7 @@ function songNotes(pid) {
       m: n.m,
       hand: HAND_OF(n.h),
       f: n.f || 0,
+      fs: !!n.fs, // a finger DaCapo suggests (the edition gives none)
       full: nameOf(spellAcc(n.m, n.acc)),
       name: nameOf(spellAcc(n.m, n.acc)).replace(/\d+$/, ''),
     }))
@@ -12043,6 +12538,13 @@ function keepRun(store, r) {
 const PAGE = 4; // bars of score at a time
 const LOOK = 4; // beats of falling notes above the keyboard
 
+// on the stage, a word on whose fingers they are (the page has the whole sentence)
+const FINGER_KEY = {
+  all: 'Fingers: the edition’s',
+  some: 'Fingers in italics: DaCapo’s suggestions',
+  none: 'Fingers: DaCapo’s suggestions',
+};
+
 const HAND_OPTS = [
   ['you', 'You'],
   ['auto', 'DaCapo'],
@@ -12087,8 +12589,9 @@ function mountSongPlay(root, pid, { onRecap } = {}) {
   const nb = bars.length - 1;
 
   root.innerHTML = `
-    <div class="card songplay">
-      <div class="sp-bar">
+    <div class="card songplay" data-stageable>
+      <div class="sp-tools">
+        ${stageBtn}
         <button class="btn cover sm" type="button" id="spGo">Start</button>
         ${seg(
           'spMode',
@@ -12104,24 +12607,26 @@ function mountSongPlay(root, pid, { onRecap } = {}) {
           <span class="mono" id="spPct"></span>
           <button class="iconbtn sm" type="button" data-pct="5" aria-label="Faster">+</button>
         </span>
+        <span class="sp-hand small" title="Right hand"><span>Right</span>${seg('spRh', HAND_OPTS, P.o.hands.rh, 'sm')}</span>
+        <span class="sp-hand small" title="Left hand"><span>Left</span>${seg('spLh', HAND_OPTS, P.o.hands.lh, 'sm')}</span>
+        <span class="sp-tempo">
+          <button class="iconbtn sm" type="button" id="spMetro" aria-label="Metronome" title="Metronome">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5zM12 7v9M12 16l5-6"/></svg></button>
+          <button class="iconbtn sm" type="button" id="spLoop" aria-label="Loop this section" title="Loop this section">
+            <svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
+        </span>
       </div>
-      <div class="sp-hands small">
-        <span>Right hand</span>${seg('spRh', HAND_OPTS, P.o.hands.rh, 'sm')}
-        <span>Left hand</span>${seg('spLh', HAND_OPTS, P.o.hands.lh, 'sm')}
+      <div class="sp-progress" id="spProg" role="slider" aria-label="Where in the piece" tabindex="0">
+        <div class="sp-loop" id="spLoopBand" hidden></div><div class="sp-fill" id="spFill"></div>
       </div>
-      <div class="sp-row">
-        <button class="iconbtn sm" type="button" id="spMetro" aria-label="Metronome" title="Metronome">
-          <svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5zM12 7v9M12 16l5-6"/></svg></button>
-        <button class="iconbtn sm" type="button" id="spLoop" aria-label="Loop this section" title="Loop this section">
-          <svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
-        <div class="sp-progress" id="spProg" role="slider" aria-label="Where in the piece" tabindex="0">
-          <div class="sp-loop" id="spLoopBand" hidden></div><div class="sp-fill" id="spFill"></div>
-        </div>
-      </div>
-      <div class="sp-status small" id="spStatus" aria-live="polite"></div>
       <div id="spRecap"></div>
       <div class="sp-staff" id="spStaff"></div>
-      <canvas class="sp-canvas" id="spCanvas" aria-label="Falling notes and keyboard"></canvas>
+      <div class="sp-fall" id="spFall">
+        <div class="sp-status small" id="spStatus" aria-live="polite"></div>
+        <span class="sp-key small">${esc(FINGER_KEY[Library.fingering(pid)])}</span>
+        <canvas class="sp-canvas" id="spCanvas" aria-label="Falling notes and keyboard"></canvas>
+      </div>
+      <p class="small sp-legend">${esc(fingerSource(pid))}</p>
     </div>`;
   const $r = s => $(s, root);
 
@@ -12177,6 +12682,7 @@ function mountSongPlay(root, pid, { onRecap } = {}) {
     if (st.status === 'running' || st.status === 'countin') P.stop('stopped');
     else {
       $r('#spRecap').innerHTML = '';
+      Stage.enter($r('.songplay')); // playing takes the whole screen; the corner button gives the page back
       P.start(st.status === 'done' ? null : undefined);
     }
   };
@@ -12339,8 +12845,14 @@ function mountSongPlay(root, pid, { onRecap } = {}) {
     view.min = Math.min(whites.length, Math.max(15, Math.floor(w / 18)));
     view.n = Math.max(view.min, Math.min(view.n, whites.length));
     view.off = clamp(view.off, 0, whites.length - view.n);
-    const kbH = clamp((w / view.n) * 4.2, 56, Math.min(110, window.innerHeight * 0.2));
-    const fallH = clamp(Math.round(window.innerHeight * 0.34), 120, 340);
+    // on the stage the notes fill the height left; on the page they take a share of the window
+    const room = Stage.el && Stage.el.contains(cv) ? $r('#spFall').clientHeight : 0;
+    let kbH = clamp((w / view.n) * 4.2, 56, Math.min(110, window.innerHeight * 0.2));
+    let fallH = clamp(Math.round(window.innerHeight * 0.34), 120, 340);
+    if (room) {
+      kbH = clamp((w / view.n) * 4.2, 50, Math.min(130, room * 0.4));
+      fallH = Math.max(60, room - kbH);
+    }
     const h = Math.round(fallH + kbH);
     cv.style.height = h + 'px';
     cv.width = Math.round(w * dpr);
@@ -12434,14 +12946,19 @@ function mountSongPlay(root, pid, { onRecap } = {}) {
           ctx.fillStyle = '#fff';
           ctx.font = `600 ${font}px ${colors.font}`;
           ctx.fillText(n.name, k.x + k.w / 2, yBottom - font * 0.75);
+          // (a suggested finger, where the edition gives none, is in italics and lighter)
           if (n.f && hgt >= font * 2.4) {
-            ctx.font = `500 ${font * 0.85}px ${colors.font}`;
+            ctx.font = `${n.fs ? 'italic ' : ''}500 ${font * 0.85}px ${colors.font}`;
+            if (n.fs) ctx.globalAlpha = 0.75;
             ctx.fillText(String(n.f), k.x + k.w / 2, yBottom - font * 1.9);
+            ctx.globalAlpha = 1;
           }
         } else if (yBottom > 10 && yBottom <= fallH && n.f) {
           ctx.fillStyle = colors.ink;
-          ctx.font = `600 ${font * 0.85}px ${colors.font}`;
+          ctx.font = `${n.fs ? 'italic ' : ''}600 ${font * 0.85}px ${colors.font}`;
+          if (n.fs) ctx.globalAlpha = 0.6;
           ctx.fillText(String(n.f), k.x + k.w / 2, y - font * 0.6);
+          ctx.globalAlpha = 1;
         }
       }),
     );
@@ -12497,7 +13014,7 @@ function mountSongPlay(root, pid, { onRecap } = {}) {
       if (!n.f) return;
       const k = keyX(n.m);
       ctx.fillStyle = colors.ink;
-      ctx.font = `700 ${Math.min(12, geo.ww * 0.6)}px ${colors.font}`;
+      ctx.font = `${n.fs ? 'italic ' : ''}700 ${Math.min(12, geo.ww * 0.6)}px ${colors.font}`;
       ctx.fillText(String(n.f), k.x + k.w / 2, y0 + (isBlack(n.m) ? geo.bh - 9 : kbH - 22));
     });
   }
@@ -12602,15 +13119,20 @@ function mountSongPlay(root, pid, { onRecap } = {}) {
     });
   }
 
+  let lastW = 0;
   const onResize = () => {
+    if (dead) return;
     layout();
-    paintScore(true);
+    if (geo.w !== lastW) paintScore(true);
+    lastW = geo.w;
   };
   readColors();
   layout();
   paintBar();
   paintScore(true);
   window.addEventListener('resize', onResize);
+  const ro = window.ResizeObserver ? new ResizeObserver(() => requestAnimationFrame(onResize)) : null;
+  if (ro) ro.observe($r('#spFall'));
   const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
   const onTheme = () => readColors();
   if (mq && mq.addEventListener) mq.addEventListener('change', onTheme);
@@ -12621,6 +13143,7 @@ function mountSongPlay(root, pid, { onRecap } = {}) {
       dead = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      if (ro) ro.disconnect();
       if (mq && mq.removeEventListener) mq.removeEventListener('change', onTheme);
       if (P.st.status === 'running') P.stop('left');
       P.destroy();
@@ -12831,6 +13354,7 @@ function pieceSheet(pid) {
        </div>
      </div>
      <p class="small">${esc(meter)}${meter && keyName ? ' · ' : ''}${esc(keyName)}</p>
+     <p class="small">${esc(fingerSource(pid))}</p>
      ${theoryHTML(pid)}
      <div class="row">
        <button class="btn" type="button" id="psHear">Hear the opening</button>
@@ -12893,13 +13417,15 @@ function piecePage(page, pid, itemParam, wayParam) {
   onUnmount(() => along && along.destroy());
   onUnmount(() => AudioEngine.stopAll());
   page.innerHTML = `
-    <section class="session">
+    <section class="session compact">
       <div class="sess-top">
         <button class="btn sm ghost" type="button" id="sgBack">← Songs</button>
         <button class="btn sm ghost" type="button" id="sgInfo">About the piece</button>
       </div>
-      <h1 class="h1 pagetitle">${esc(P.t)}</h1>
-      <p class="small">${esc(P.c === 'tunes' ? P.sub : (COMPOSERS[P.c] || {}).n || '')} · ♩ ${P.bpm} · ${esc(LEVEL_NAMES[P.lvl] || '')}</p>
+      <div class="stack" style="gap:2px">
+        <h1 class="h1 pagetitle">${esc(P.t)}</h1>
+        <p class="small">${esc(P.c === 'tunes' ? P.sub : (COMPOSERS[P.c] || {}).n || '')} · ♩ ${P.bpm} · ${esc(LEVEL_NAMES[P.lvl] || '')}</p>
+      </div>
       ${seg(
         'sgWay',
         [
@@ -14094,7 +14620,7 @@ function keyPage(page, params) {
   Log.ev('practice open', { mood, pc });
 
   page.innerHTML = `
-    <section class="session">
+    <section class="session compact">
       <div class="sess-top">
         <button class="btn sm ghost" type="button" id="prBack">← Practice</button>
         <span class="small" id="prStatus"></span>

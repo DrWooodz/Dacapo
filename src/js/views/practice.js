@@ -172,7 +172,7 @@ function keyPage(page, params) {
   Log.ev('practice open', { mood, pc });
 
   page.innerHTML = `
-    <section class="session">
+    <section class="session compact">
       <div class="sess-top">
         <button class="btn sm ghost" type="button" id="prBack">← Practice</button>
         <span class="small" id="prStatus"></span>

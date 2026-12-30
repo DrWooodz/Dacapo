@@ -44,6 +44,7 @@ export function go(view, params = {}) {
     }
   });
   UI.cleanup = [];
+  Stage.exit();
   closeSheet();
   Log.ev('view ' + view, Object.keys(params).length ? params : undefined);
   UI.view = view;
@@ -137,8 +138,74 @@ export function closeSheet() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeSheet();
+  if (e.key !== 'Escape') return;
+  if ($('.sheet')) closeSheet();
+  else Stage.exit();
 });
+
+/* The stage: one practice surface fills the screen while you play, the app's navigation tucked away and the
+   screen kept awake. A surface offers it with a [data-stage] button (stageBtn); the button toggles it. */
+const STAGE_IN = '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>';
+const STAGE_OUT = '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>';
+export const stageBtn = `<button class="iconbtn sm" type="button" data-stage aria-label="Fill the screen"
+  title="Fill the screen"><svg viewBox="0 0 24 24">${STAGE_IN}</svg></button>`;
+export const Stage = {
+  el: null,
+  lock: null,
+  enter(el) {
+    if (!el || this.el === el) return;
+    this.exit();
+    this.el = el;
+    el.classList.add('staged');
+    document.body.classList.add('staged');
+    this.paint();
+    this.awake();
+    window.dispatchEvent(new Event('resize'));
+  },
+  exit() {
+    const el = this.el;
+    if (!el) return;
+    this.el = null;
+    el.classList.remove('staged');
+    document.body.classList.remove('staged');
+    this.paint(el);
+    if (this.lock) this.lock.release().catch(() => {});
+    this.lock = null;
+    window.dispatchEvent(new Event('resize'));
+    if (el.isConnected) el.scrollIntoView({ block: 'nearest' });
+  },
+  toggle(el) {
+    if (this.el === el) this.exit();
+    else this.enter(el);
+  },
+  paint(el = this.el) {
+    if (!el) return;
+    const on = this.el === el;
+    $$('[data-stage]', el).forEach(b => {
+      b.setAttribute('aria-label', on ? 'Back to the page' : 'Fill the screen');
+      b.title = b.getAttribute('aria-label');
+      b.innerHTML = `<svg viewBox="0 0 24 24">${on ? STAGE_OUT : STAGE_IN}</svg>`;
+    });
+  },
+  // the screen stays on while the stage is up (where the browser allows it)
+  async awake() {
+    if (!this.el || this.lock || document.visibilityState !== 'visible') return;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (this.el) this.lock = lock;
+      else lock.release().catch(() => {});
+      lock.addEventListener('release', () => {
+        if (this.lock === lock) this.lock = null;
+      });
+    } catch (e) {}
+  },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-stage]');
+  const el = b && b.closest('[data-stageable]');
+  if (el) Stage.toggle(el);
+});
+document.addEventListener('visibilitychange', () => Stage.awake());
 
 export const closeBtn = `<button class="iconbtn" type="button" data-closebtn aria-label="Close">
   <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;

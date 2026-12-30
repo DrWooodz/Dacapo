@@ -5,6 +5,7 @@
 import { LIBRARY_DATA, SONGS_DATA } from '../data.js';
 import { Log } from '../core/log.js';
 import { spellAcc } from './theory.js';
+import { suggestFingers } from './fingering.js';
 
 // era: the shelf a composer is on in Songs (ERAS)
 export const COMPOSERS = {
@@ -48,6 +49,15 @@ export const LEVEL_NAMES = [
   'Advanced',
   'Very advanced',
 ];
+
+// where a piece's fingering comes from, in a sentence
+export function fingerSource(id) {
+  const f = Library.fingering(id);
+  if (f === 'all') return 'Fingering from the edition.';
+  if (f === 'some')
+    return 'Fingering: the edition’s where it gives one; the rest, in italics, are DaCapo’s suggestions.';
+  return 'Fingering: this edition gives none. The fingers shown, in italics, are DaCapo’s suggestions.';
+}
 
 export const listenUrl = p =>
   'https://www.youtube.com/results?search_query=' +
@@ -241,13 +251,30 @@ export const Library = {
     });
     return c;
   },
+  /* the notes with a finger on each: the edition's where it gives one, else DaCapo's suggestion
+     (music/fingering.js), marked fs so it can be shown as a suggestion */
+  fingered(id) {
+    const key = 'fingered:' + id;
+    if (this.cache.has(key)) return this.cache.get(key);
+    const notes = this.notes(id);
+    const { fing, suggested } = suggestFingers(notes);
+    const out = notes.map((n, i) => ({ ...n, f: fing[i] || 0, fs: suggested[i] }));
+    this.cache.set(key, out);
+    return out;
+  },
+  // how much of a piece the edition fingers: 'all' (nearly), 'some' or 'none'
+  fingering(id) {
+    const ns = this.notes(id).filter(n => n.d > 0);
+    const k = ns.filter(n => n.f).length;
+    return k >= ns.length * 0.9 ? 'all' : k ? 'some' : 'none';
+  },
   // the notes of a bar range; grace notes just before the first bar belong to it
   range(id, a, z) {
     const bars = this.bars(id);
     const s0 = bars[a],
       s1 = bars[Math.min(z, bars.length - 1)];
     const eps = 0.2;
-    return this.notes(id).filter(
+    return this.fingered(id).filter(
       n =>
         n.t >= s0 - (n.d === 0 ? eps : 0) &&
         (n.t < s1 - (n.d === 0 ? eps : 0) || (z >= bars.length - 1 && n.t <= s1)),
@@ -282,6 +309,7 @@ export const Library = {
             st: n.s ? 'b' : 't',
             f: n.f || '',
             fcls: n.h ? 'lh' : 'rh',
+            fsug: !!n.fs, // (the finger is DaCapo's suggestion)
             d: n.d,
             t: n.t - s0,
           })),

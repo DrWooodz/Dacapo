@@ -10,6 +10,7 @@ import { $$, clamp, esc, median, todayKey } from '../core/util.js';
 import { Store } from '../core/store.js';
 import { AudioEngine, Metro } from '../core/audio.js';
 import { Input, sameNote } from '../core/input.js';
+import { stageBtn } from '../core/ui.js';
 import { midiOf, nameOf, spellerFor } from '../music/theory.js';
 import { flashKey, kbRange, kbSVG, pieceStaffSVG, staffSVG } from '../music/render.js';
 import { analyzeSeq } from '../music/analysis.js';
@@ -136,9 +137,10 @@ export const Player = {
     /* ---------- layout ---------- */
     const k = P.def.kind;
     root.innerHTML = `
-      <div class="player card" data-kind="${k}">
+      <div class="player card" data-kind="${k}" data-stageable>
         <div class="pl-head">
           <div class="pl-title"><b id="plTitle"></b><span class="small" id="plSub"></span></div>
+          ${stageBtn}
           <button class="iconbtn" type="button" id="plAbout" aria-label="About this drill" title="About this drill" ${about || src.about ? '' : 'hidden'}>
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
           </button>

@@ -152,7 +152,8 @@ test('the loop goes round the section you are in; tempo, mode and hands are kept
   await page.locator('#spGo').click(); // stop
   const prefs = await app.eval(pid => window.DaCapo.Store.s.songs[pid].prefs, PID);
   expect(prefs).toMatchObject({ mode: 'play', pct: 105 }); // (what you chose with the buttons)
-  // and Section by section still opens the coached sections
+  // and, back on the page, Section by section still opens the coached sections
+  await page.locator('.songplay [data-stage]').click();
   await page.locator('[data-seg="sgWay"] [data-v="secs"]').click();
   await expect(page.locator('#plGo')).toBeAttached();
 });

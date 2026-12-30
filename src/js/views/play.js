@@ -8,7 +8,7 @@ import { $, $$, clamp, esc, fmtTime, toast, todayKey } from '../core/util.js';
 import { Store } from '../core/store.js';
 import { AudioEngine, Metro } from '../core/audio.js';
 import { Input } from '../core/input.js';
-import { bindSegs, closeBtn, closeSheet, go, onUnmount, openSheet, seg, UI } from '../core/ui.js';
+import { bindSegs, closeBtn, closeSheet, go, onUnmount, openSheet, seg, stageBtn, UI } from '../core/ui.js';
 import { spellerFor } from '../music/theory.js';
 import { kbSVG, staffSVG } from '../music/render.js';
 import { dynName, groupSteps, Live } from '../music/analysis.js';
@@ -60,14 +60,14 @@ export const playView = (page, params = {}) => {
     }
     ${connectNotice()}
     <div id="plyReadback"></div>
-    <section class="card stack">
+    <section class="card stack plycard" data-stageable>
       <div class="readout">
         <div class="stack" style="gap:2px;min-width:0">
           <div class="chordname" id="plyChord">–</div>
           <div class="small" id="plyLong">Play a chord or a few notes</div>
         </div>
         <div class="stack" style="align-items:flex-end;gap:4px">
-          <span class="tag" id="plyPedal">Pedal up</span>
+          <span class="row" style="gap:6px"><span class="tag" id="plyPedal">Pedal up</span>${stageBtn}</span>
           <span class="small mono" id="plyVel"></span>
         </div>
       </div>
